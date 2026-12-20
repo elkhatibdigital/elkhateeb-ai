@@ -159,15 +159,16 @@
       var btn = form.querySelector('button[type=submit]');
       var label = btn ? btn.textContent : '';
       if(btn){ btn.disabled = true; btn.textContent = state.lang==='ar' ? 'جارٍ الإرسال…' : 'Sending…'; }
-      var fd = new FormData(form), jobs = [];
+      var jobs = [];
       for(var j=0;j<files.length;j++){
         (function(f, idx){
           jobs.push(new Promise(function(res){
             var fr = new FileReader();
             fr.onload = function(){
               var s = String(fr.result || '');
-              fd.append('file_'+(idx+1)+'_name', f.name);
-              fd.append('file_'+(idx+1)+'_data', s.indexOf(',')>=0 ? s.slice(s.indexOf(',')+1) : s);
+              var b64 = s.indexOf(',')>=0 ? s.slice(s.indexOf(',')+1) : s;
+              var n1 = D.createElement('input'); n1.type='hidden'; n1.name='file_'+(idx+1)+'_name'; n1.value=f.name; form.appendChild(n1);
+              var n2 = D.createElement('input'); n2.type='hidden'; n2.name='file_'+(idx+1)+'_data'; n2.value=b64; form.appendChild(n2);
               res();
             };
             fr.onerror = function(){ res(); };
@@ -176,10 +177,15 @@
         })(files[j], j);
       }
       Promise.all(jobs).then(function(){
-        try{ fd.delete('attachments'); }catch(e){}
-        return fetch(form.action, {method:'POST', body:new URLSearchParams(fd), mode:'no-cors'});
-      }).then(function(){
-        window.location.href = 'thanks.html';
+        try{ D.getElementById('fFiles').disabled = true; }catch(e){}
+        if(!D.getElementById('ekSink')){
+          var fr2 = D.createElement('iframe');
+          fr2.name = 'ekSink'; fr2.id = 'ekSink'; fr2.style.display = 'none';
+          D.body.appendChild(fr2);
+        }
+        form.target = 'ekSink';
+        HTMLFormElement.prototype.submit.call(form);
+        setTimeout(function(){ window.location.href = 'thanks.html'; }, 2200);
       }).catch(function(){
         if(btn){ btn.disabled = false; btn.textContent = label; }
         alert(state.lang==='ar' ? 'حصلت مشكلة في الإرسال. جرّب تاني أو ابعت على الواتساب.' : 'Something went wrong. Please try again or send on WhatsApp.');
