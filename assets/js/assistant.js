@@ -127,7 +127,7 @@
   };
 
   /* ---------- flow ---------- */
-  var hist = [], remoteOk = true, busy = false, API_URL = '/api/chat';
+  var hist = [], remoteOk = true, busy = false, API_URL = 'https://elkhateeb-ai.pages.dev/api/chat';
   function typingNode(){
     var el = D.createElement('div');
     el.className = 'msg bot';
