@@ -147,12 +147,43 @@
   /* ---------- form ---------- */
   var form = D.getElementById('reqForm');
   if(form){
+    var MAXF = 5*1024*1024, MAXN = 3;
     form.addEventListener('submit', function(ev){
       var files = D.getElementById('fFiles').files, bad = null;
-      for(var i=0;i<files.length;i++){ if(files[i].size > 8*1024*1024){ bad = files[i].name; break; } }
-      if(bad){ ev.preventDefault(); alert((state.lang==='ar'?'الملف كبير: ':'File too large: ')+bad+'\n'+(state.lang==='ar'?'الحد ٨ ميجا للملف. ابعته على الواتساب بعد الإرسال.':'Limit is 8 MB per file. Send it on WhatsApp after submitting.')); return; }
+      for(var i=0;i<files.length;i++){ if(files[i].size > MAXF){ bad = files[i].name; break; } }
+      if(bad){ ev.preventDefault(); alert((state.lang==='ar'?'الملف كبير: ':'File too large: ')+bad+'\n'+(state.lang==='ar'?'الحد ٥ ميجا للملف. ابعته على الواتساب بعد الإرسال.':'Limit is 5 MB per file. Send it on WhatsApp after submitting.')); return; }
+      if(files.length > MAXN){ ev.preventDefault(); alert(state.lang==='ar'?'بحد أقصى ٣ ملفات. ابعتنى الباقي على الواتساب.':'Up to 3 files. Send the rest on WhatsApp.'); return; }
       var refv = refField ? refField.value : '';
       try{ localStorage.setItem('ek_last_ref', refv); }catch(e){}
+      ev.preventDefault();
+      var btn = form.querySelector('button[type=submit]');
+      var label = btn ? btn.textContent : '';
+      if(btn){ btn.disabled = true; btn.textContent = state.lang==='ar' ? 'جارٍ الإرسال…' : 'Sending…'; }
+      var fd = new FormData(form), jobs = [];
+      for(var j=0;j<files.length;j++){
+        (function(f, idx){
+          jobs.push(new Promise(function(res){
+            var fr = new FileReader();
+            fr.onload = function(){
+              var s = String(fr.result || '');
+              fd.append('file_'+(idx+1)+'_name', f.name);
+              fd.append('file_'+(idx+1)+'_data', s.indexOf(',')>=0 ? s.slice(s.indexOf(',')+1) : s);
+              res();
+            };
+            fr.onerror = function(){ res(); };
+            fr.readAsDataURL(f);
+          }));
+        })(files[j], j);
+      }
+      Promise.all(jobs).then(function(){
+        try{ fd.delete('attachments'); }catch(e){}
+        return fetch(form.action, {method:'POST', body:new URLSearchParams(fd), mode:'no-cors'});
+      }).then(function(){
+        window.location.href = 'thanks.html';
+      }).catch(function(){
+        if(btn){ btn.disabled = false; btn.textContent = label; }
+        alert(state.lang==='ar' ? 'حصلت مشكلة في الإرسال. جرّب تاني أو ابعت على الواتساب.' : 'Something went wrong. Please try again or send on WhatsApp.');
+      });
     });
   }
 
