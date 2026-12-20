@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تم إرسال الطلب | شركة الخطيب</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css?v=4">
+</head>
+<body class="thanks-page">
+<div class="fx" aria-hidden="true"><span class="fx-glow g1"></span><span class="fx-glow g2"></span></div>
+<main class="thanks">
+  <img src="/img/logo-mark.svg?v=2" alt="" width="72" height="72">
+  <h1 id="thTitle">وصلنا طلبك</h1>
+  <p id="thMsg">هنراجع الطلب ونبعتلك عرض سعر على الإيميل أو الواتساب.</p>
+  <div class="ref-box"><span>رقم الطلب</span><strong id="thRef" dir="ltr">—</strong></div>
+  <div class="thanks-act">
+    <a class="btn btn-gold" id="thWa" href="#">تابع على واتساب</a>
+    <a class="btn btn-ghost" href="/">رجوع للموقع</a>
+  </div>
+  <p class="fine">احتفظ برقم الطلب — بتستخدمه في المتابعة.</p>
+</main>
+<script>
+(function(){
+  var ref = localStorage.getItem('ek_last_ref') || '—';
+  document.getElementById('thRef').textContent = ref;
+  var wa = 'https://wa.me/966533328473?text=' + encodeURIComponent('السلام عليكم، أتابع طلب رقم ' + ref);
+  document.getElementById('thWa').href = wa;
+})();
+</script>
+</body>
+</html>
